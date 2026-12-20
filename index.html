@@ -1,0 +1,240 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Balaji Super Market Admin</title>
+<style>
+body{font-family:Arial;background:#f2f5f3;margin:0;color:#222}
+header{background:#146b38;color:white;text-align:center;padding:18px}
+main{max-width:700px;margin:20px auto;padding:15px}
+.card{background:white;padding:18px;border-radius:12px;margin-bottom:18px;box-shadow:0 2px 8px #0001}
+input,button{width:100%;padding:12px;margin:7px 0;box-sizing:border-box;border-radius:7px;border:1px solid #ccc;font-size:16px}
+button{background:#146b38;color:white;border:0;font-weight:bold}
+.delete{background:#b3261e}
+.product{background:#fff;border:1px solid #ddd;border-radius:8px;padding:12px;margin:10px 0}
+.product img{width:90px;height:90px;object-fit:contain}
+#status{padding:10px;background:#eee;border-radius:8px;word-break:break-word}
+</style>
+</head>
+<body>
+
+<header>
+<h1>BALAJI SUPER MARKET</h1>
+<p>ADMIN PANEL</p>
+</header>
+
+<main>
+
+<div class="card">
+<h2>Admin Login</h2>
+<input id="email" type="email" placeholder="Admin Email">
+<input id="password" type="password" placeholder="Password">
+<button id="login">Login</button>
+<button id="logout">Logout</button>
+<div id="status">Firebase config set karna baki hai.</div>
+</div>
+
+<div class="card">
+<h2>Add / Edit Product</h2>
+<input id="editId" type="hidden">
+<input id="name" placeholder="Product Name">
+<input id="price" type="number" placeholder="Price ₹">
+<input id="unit" placeholder="Unit (1 kg / 1 packet)">
+<label>Product Photo</label>
+<input id="photo" type="file" accept="image/*">
+<button id="save">Save Product</button>
+<button id="clear">Clear Form</button>
+</div>
+
+<div class="card">
+<h2>All Products</h2>
+<div id="products">Login karne ke baad products yahan dikhenge.</div>
+</div>
+
+</main>
+
+<script type="module">
+
+import {initializeApp} from
+"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+
+import {getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged}
+from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+import {getFirestore,collection,addDoc,getDocs,doc,updateDoc,deleteDoc,serverTimestamp}
+from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+import {getStorage,ref,uploadBytes,getDownloadURL}
+from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
+
+// Firebase Console se apni Web App config yahan paste karein
+
+const firebaseConfig = {
+apiKey: "YOUR_API_KEY",
+authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+projectId: "YOUR_PROJECT_ID",
+storageBucket: "YOUR_STORAGE_BUCKET",
+messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+appId: "YOUR_APP_ID"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const storage = getStorage(app);
+
+const status = document.getElementById("status");
+const productsDiv = document.getElementById("products");
+
+function msg(text){
+status.innerText = text;
+}
+
+document.getElementById("login").onclick = async ()=>{
+try{
+await signInWithEmailAndPassword(
+auth,
+document.getElementById("email").value,
+document.getElementById("password").value
+);
+msg("Login successful");
+loadProducts();
+}catch(e){
+msg("Login error: "+e.message);
+}
+};
+
+document.getElementById("logout").onclick = async ()=>{
+await signOut(auth);
+msg("Logged out");
+};
+
+onAuthStateChanged(auth,user=>{
+if(user){
+msg("Logged in: "+user.email);
+loadProducts();
+}else{
+productsDiv.innerText="Please login first";
+}
+});
+
+document.getElementById("save").onclick = async ()=>{
+if(!auth.currentUser){
+msg("Please login first");
+return;
+}
+
+const name=document.getElementById("name").value.trim();
+const price=Number(document.getElementById("price").value);
+const unit=document.getElementById("unit").value.trim();
+const editId=document.getElementById("editId").value;
+const file=document.getElementById("photo").files[0];
+
+if(!name || document.getElementById("price").value==="" || price<0){
+msg("Product name aur price bharo");
+return;
+}
+
+try{
+let image="";
+
+if(file){
+const imageRef=ref(storage,"products/"+Date.now()+"_"+file.name);
+await uploadBytes(imageRef,file);
+image=await getDownloadURL(imageRef);
+}
+
+const data={
+name:name,
+price:price,
+unit:unit,
+updatedAt:serverTimestamp()
+};
+
+if(image)data.image=image;
+
+if(editId){
+await updateDoc(doc(db,"products",editId),data);
+}else{
+if(!image)data.image="";
+data.createdAt=serverTimestamp();
+await addDoc(collection(db,"products"),data);
+}
+
+msg("Product saved successfully!");
+clearForm();
+loadProducts();
+
+}catch(e){
+msg("Error: "+e.message);
+}
+};
+
+document.getElementById("clear").onclick=clearForm;
+
+function clearForm(){
+document.getElementById("editId").value="";
+document.getElementById("name").value="";
+document.getElementById("price").value="";
+document.getElementById("unit").value="";
+document.getElementById("photo").value="";
+}
+
+async function loadProducts(){
+if(!auth.currentUser)return;
+
+try{
+const snap=await getDocs(collection(db,"products"));
+productsDiv.innerHTML="";
+
+snap.forEach(item=>{
+const p=item.data();
+const div=document.createElement("div");
+div.className="product";
+
+const img=document.createElement("img");
+img.src=p.image||"";
+img.alt=p.name||"Product";
+
+const title=document.createElement("h3");
+title.textContent=p.name||"";
+
+const price=document.createElement("p");
+price.textContent="₹"+p.price+" "+(p.unit||"");
+
+const edit=document.createElement("button");
+edit.textContent="Edit";
+edit.onclick=()=>{
+document.getElementById("editId").value=item.id;
+document.getElementById("name").value=p.name||"";
+document.getElementById("price").value=p.price||"";
+document.getElementById("unit").value=p.unit||"";
+window.scrollTo(0,0);
+};
+
+const del=document.createElement("button");
+del.textContent="Delete";
+del.className="delete";
+del.onclick=async()=>{
+if(confirm("Delete this product?")){
+await deleteDoc(doc(db,"products",item.id));
+loadProducts();
+}
+};
+
+div.append(img,title,price,edit,del);
+productsDiv.appendChild(div);
+});
+
+if(snap.empty)productsDiv.textContent="No products added yet";
+
+}catch(e){
+msg("Load error: "+e.message);
+}
+}
+
+</script>
+</body>
+</html>
