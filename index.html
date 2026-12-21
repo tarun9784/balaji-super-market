@@ -4,104 +4,279 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Balaji Super Market Admin</title>
+<title>Balaji Super Market | Online Grocery</title>
 
 <style>
-*{box-sizing:border-box}
-body{font-family:Arial,sans-serif;background:#f2f5f3;margin:0;color:#222}
-header{background:#146b38;color:white;text-align:center;padding:18px}
-main{max-width:750px;margin:20px auto;padding:15px}
-.card{background:white;padding:20px;margin-bottom:18px;border-radius:12px;box-shadow:0 2px 8px #ddd}
-h2{color:#146b38;margin-top:0}
-input,select,button{width:100%;padding:12px;margin:7px 0;border:1px solid #ccc;border-radius:7px;font-size:16px}
-button{background:#146b38;color:white;border:none;cursor:pointer;font-weight:bold}
-button:hover{background:#0e522b}
-.delete{background:#c62828}
-.edit{background:#1565c0}
-.logout{background:#555}
-.product{border-bottom:1px solid #ddd;padding:14px 0}
-.product img{max-width:90px;max-height:90px;object-fit:contain}
-.actions{display:flex;gap:8px}
-.actions button{flex:1}
-.hidden{display:none}
-#status{padding:12px;background:#e8f5e9;border-radius:8px;margin-bottom:15px;white-space:pre-wrap}
-small{color:#666}
+*{
+  box-sizing:border-box;
+  margin:0;
+  padding:0;
+}
+body{
+  font-family:Arial,"Noto Sans Devanagari",sans-serif;
+  background:#f4f7f4;
+  color:#222;
+}
+header{
+  background:#146b38;
+  color:white;
+  padding:20px 12px;
+  text-align:center;
+}
+header h1{
+  font-size:26px;
+  font-weight:bold;
+}
+header p{
+  margin-top:6px;
+  font-size:14px;
+}
+.topbar{
+  background:white;
+  padding:12px;
+  display:flex;
+  gap:10px;
+  position:sticky;
+  top:0;
+  z-index:10;
+  box-shadow:0 2px 8px #ddd;
+}
+#search{
+  flex:1;
+  padding:12px;
+  border:1px solid #ccc;
+  border-radius:8px;
+  font-size:16px;
+}
+.cart-count{
+  background:#146b38;
+  color:white;
+  border:none;
+  border-radius:8px;
+  padding:10px 14px;
+  font-weight:bold;
+}
+main{
+  max-width:1100px;
+  margin:auto;
+  padding:15px;
+}
+.heading{
+  margin:20px 0 12px;
+  color:#146b38;
+  font-size:20px;
+}
+.categories{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-bottom:18px;
+}
+.cat-btn{
+  border:1px solid #146b38;
+  background:white;
+  color:#146b38;
+  border-radius:20px;
+  padding:9px 14px;
+  cursor:pointer;
+  font-size:14px;
+}
+.cat-btn.active{
+  background:#146b38;
+  color:white;
+}
+.products{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+}
+.product{
+  background:white;
+  border-radius:12px;
+  padding:12px;
+  box-shadow:0 2px 7px #ddd;
+  display:flex;
+  flex-direction:column;
+}
+.product img{
+  width:100%;
+  height:125px;
+  object-fit:contain;
+  margin-bottom:10px;
+}
+.product h3{
+  font-size:16px;
+  margin-bottom:6px;
+}
+.product .category{
+  color:#777;
+  font-size:12px;
+  margin-bottom:6px;
+}
+.product .pack{
+  color:#666;
+  font-size:13px;
+  margin-bottom:8px;
+}
+.price{
+  color:#146b38;
+  font-weight:bold;
+  font-size:18px;
+  margin-top:auto;
+  padding-top:8px;
+}
+.add-btn{
+  background:#146b38;
+  color:white;
+  border:none;
+  padding:10px;
+  border-radius:7px;
+  margin-top:10px;
+  cursor:pointer;
+  font-size:15px;
+}
+.qty-control{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:15px;
+  margin-top:10px;
+}
+.qty-control button{
+  background:#146b38;
+  color:white;
+  border:none;
+  border-radius:6px;
+  padding:7px 13px;
+  font-size:18px;
+}
+.qty-control span{
+  font-weight:bold;
+}
+.empty{
+  text-align:center;
+  padding:30px;
+  color:#777;
+  grid-column:1/-1;
+}
+#cart-box{
+  background:white;
+  margin-top:25px;
+  padding:16px;
+  border-radius:12px;
+  box-shadow:0 2px 7px #ddd;
+}
+.cart-item{
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  padding:10px 0;
+  border-bottom:1px solid #eee;
+  font-size:14px;
+}
+.total{
+  color:#146b38;
+  font-size:21px;
+  font-weight:bold;
+  margin:15px 0;
+}
+.customer-input{
+  width:100%;
+  padding:12px;
+  margin:6px 0;
+  border:1px solid #ccc;
+  border-radius:7px;
+  font-size:15px;
+}
+.order-btn{
+  width:100%;
+  background:#159447;
+  color:white;
+  padding:14px;
+  border:none;
+  border-radius:8px;
+  font-size:17px;
+  font-weight:bold;
+  margin-top:10px;
+}
+footer{
+  background:#146b38;
+  color:white;
+  text-align:center;
+  padding:18px;
+  margin-top:30px;
+  font-size:14px;
+}
+@media(min-width:600px){
+  .products{
+    grid-template-columns:repeat(3,minmax(0,1fr));
+  }
+}
+@media(min-width:900px){
+  .products{
+    grid-template-columns:repeat(4,minmax(0,1fr));
+  }
+}
 </style>
 </head>
 
 <body>
 
 <header>
-<h1>BALAJI SUPER MARKET</h1>
-<p>Admin Panel</p>
+  <h1>🛒 BALAJI SUPER MARKET</h1>
+  <p>आपकी अपनी किराना दुकान | Online Grocery Store</p>
+  <p>घर बैठे सामान ऑर्डर करें</p>
 </header>
 
+<div class="topbar">
+  <input id="search" type="search"
+  placeholder="सामान खोजें / Search Products..."
+  oninput="renderProducts()">
+  <button class="cart-count" onclick="goCart()">
+    🛒 Cart <span id="cart-count">0</span>
+  </button>
+</div>
+
 <main>
+  <h2 class="heading">📦 सामान की कैटेगरी / Categories</h2>
+  <div class="categories" id="categories">
+    <button class="cat-btn active" onclick="selectCategory('all',this)">
+      सभी सामान / All
+    </button>
+  </div>
 
-<div id="status">Firebase Admin Panel Ready</div>
+  <h2 class="heading">🛍️ हमारे प्रोडक्ट / Our Products</h2>
+  <div class="products" id="products">
+    <div class="empty">सामान लोड हो रहा है...</div>
+  </div>
 
-<section id="loginPage" class="card">
-<h2>Admin Login</h2>
-<input type="email" id="email" placeholder="Admin Email">
-<input type="password" id="password" placeholder="Password">
-<button onclick="login()">Login</button>
-</section>
+  <div id="cart-box">
+    <h2 class="heading">🛒 आपका Cart</h2>
+    <div id="cart-items">अभी Cart खाली है।</div>
+    <div class="total" id="total">कुल: ₹0</div>
 
-<section id="dashboard" class="hidden">
+    <input class="customer-input" id="customer-name"
+    placeholder="आपका नाम / Customer Name">
 
-<div class="card">
-<h2>Welcome to Admin Dashboard</h2>
-<p>Logged in: <span id="loggedEmail"></span></p>
-<button class="logout" onclick="logout()">Logout</button>
-</div>
+    <input class="customer-input" id="customer-phone"
+    type="tel" placeholder="मोबाइल नंबर / Phone Number">
 
-<div class="card">
-<h2>Add / Edit Product</h2>
+    <textarea class="customer-input" id="customer-address"
+    rows="3" placeholder="पूरा पता / Delivery Address"></textarea>
 
-<input type="hidden" id="editId">
-
-<input id="name" placeholder="Product Name" required>
-
-<input id="category" placeholder="Category">
-
-<input id="unit" placeholder="Pack Size (1 kg, 500 g, 1 L)">
-
-<input id="price" type="number" min="0" step="0.01" placeholder="Price ₹">
-
-<label>Product Photo</label>
-<input type="file" id="photo" accept="image/*">
-
-<button onclick="saveProduct()">Save Product</button>
-<button class="logout" onclick="clearForm()">Clear Form</button>
-</div>
-
-<div class="card">
-<h2>Excel CSV Import</h2>
-
-<p>CSV headings: Product Name, Category, Pack Size, Price (₹)</p>
-
-<small>Excel फ़ाइल को पहले CSV UTF-8 में Save करें।</small>
-
-<input type="file" id="csvFile" accept=".csv,text/csv">
-
-<button onclick="importCSV()">Import Products</button>
-
-<p>हर बार Import करने पर नए Products जुड़ेंगे। Duplicate Import से बचें।</p>
-</div>
-
-<div class="card">
-<h2>All Products</h2>
-<button onclick="loadProducts()">Refresh Products</button>
-<div id="productList">Products Loading...</div>
-</div>
-
-</section>
+    <button class="order-btn" onclick="placeOrder()">
+      WhatsApp पर ऑर्डर करें
+    </button>
+  </div>
 </main>
 
+<footer>
+  <h3>BALAJI SUPER MARKET</h3>
+  <p>आपकी सेवा में हमेशा तत्पर</p>
+</footer>
+
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
 
 <script>
 const firebaseConfig = {
@@ -114,348 +289,302 @@ const firebaseConfig = {
 };
 
 firebase.initializeApp(firebaseConfig);
-
-const auth = firebase.auth();
 const db = firebase.firestore();
-const storage = firebase.storage();
 
-const loginPage = document.getElementById("loginPage");
-const dashboard = document.getElementById("dashboard");
-const statusBox = document.getElementById("status");
-const productList = document.getElementById("productList");
+let allProducts = [];
+let cart = {};
+let selectedCategory = "all";
 
-function status(message){
-  statusBox.textContent = message;
+const categoryNames = {
+  "आटा":"आटा / Flour",
+  "चावल":"चावल / Rice",
+  "दाल":"दाल / Pulses",
+  "तेल":"तेल / Oil",
+  "किराना":"किराना / Grocery",
+  "मसाले":"मसाले / Spices",
+  "घरेलू सामान":"घरेलू सामान / Home Care",
+  "Grocery":"किराना / Grocery",
+  "Rice":"चावल / Rice",
+  "Flour":"आटा / Flour",
+  "Pulses":"दाल / Pulses",
+  "Oil":"तेल / Oil",
+  "Spices":"मसाले / Spices",
+  "Home Care":"घरेलू सामान / Home Care"
+};
+
+const searchWords = {
+  "आटा":["atta","flour","wheat flour"],
+  "गेहूँ आटा":["atta","wheat flour","flour"],
+  "मैदा":["maida","refined flour"],
+  "सूजी":["sooji","suji","semolina"],
+  "बेसन":["besan","gram flour"],
+  "चावल":["rice","chawal"],
+  "बासमती चावल":["basmati rice","rice","chawal"],
+  "सामान्य चावल":["rice","chawal"],
+  "दाल":["dal","pulses"],
+  "अरहर दाल":["arhar dal","toor dal","tur dal"],
+  "मूंग दाल":["moong dal","mung dal"],
+  "मसूर दाल":["masoor dal","red lentils"],
+  "चना दाल":["chana dal","gram dal"],
+  "काबुली चना":["kabuli chana","chickpeas","chole"],
+  "तेल":["oil"],
+  "सरसों तेल":["mustard oil"],
+  "रिफाइंड तेल":["refined oil"],
+  "चीनी":["sugar","chini"],
+  "नमक":["salt","namak"],
+  "चाय पत्ती":["tea","tea leaves","chai patti"],
+  "हल्दी पाउडर":["turmeric","haldi"],
+  "लाल मिर्च पाउडर":["red chilli","red chili","mirch powder"],
+  "डिटर्जेंट पाउडर":["detergent","washing powder"],
+  "घरेलू सामान":["home care","household"]
+};
+
+function normalize(text){
+  return String(text || "").toLowerCase().trim();
 }
 
-auth.onAuthStateChanged(user => {
-  if(user && user.email === "tk462967@gmail.com"){
-    loginPage.classList.add("hidden");
-    dashboard.classList.remove("hidden");
-    document.getElementById("loggedEmail").textContent = user.email;
-    status("Admin Panel Ready");
-    loadProducts();
-  }else{
-    dashboard.classList.add("hidden");
-    loginPage.classList.remove("hidden");
-    if(user){
-      auth.signOut();
-      status("यह Admin Account अधिकृत नहीं है।");
-    }
-  }
-});
-
-async function login(){
-  const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value;
-
-  if(!email || !password){
-    status("Email और Password भरें।");
-    return;
-  }
-
-  try{
-    await auth.signInWithEmailAndPassword(email,password);
-    status("Login Successful");
-  }catch(error){
-    status("Login Error: " + error.message);
-  }
+function getCategoryLabel(cat){
+  return categoryNames[cat] || cat;
 }
 
-async function logout(){
-  await auth.signOut();
-  status("Logout Successful");
-}
+function getSearchText(product){
+  let text = normalize(
+    product.name + " " +
+    product.category + " " +
+    product.unit
+  );
 
-async function saveProduct(){
-  const user = auth.currentUser;
+  const name = String(product.name || "");
+  const cat = String(product.category || "");
 
-  if(!user || user.email !== "tk462967@gmail.com"){
-    status("पहले Admin Login करें।");
-    return;
+  if(searchWords[name]){
+    text += " " + searchWords[name].join(" ");
   }
 
-  const name = document.getElementById("name").value.trim();
-  const category = document.getElementById("category").value.trim();
-  const unit = document.getElementById("unit").value.trim();
-  const price = Number(document.getElementById("price").value);
-  const editId = document.getElementById("editId").value;
-  const photoFile = document.getElementById("photo").files[0];
-
-  if(!name || !Number.isFinite(price) || price < 0){
-    status("Product Name और सही Price भरें।");
-    return;
+  if(searchWords[cat]){
+    text += " " + searchWords[cat].join(" ");
   }
 
-  try{
-    let image = "";
-
-    if(editId){
-      const oldDoc = await db.collection("products").doc(editId).get();
-      image = oldDoc.exists ? (oldDoc.data().image || "") : "";
-    }
-
-    if(photoFile){
-      status("Photo Upload हो रही है...");
-      const path = "productImages/" + Date.now() + "_" + photoFile.name;
-      const ref = storage.ref().child(path);
-      await ref.put(photoFile);
-      image = await ref.getDownloadURL();
-    }
-
-    const data = {
-      name,
-      category,
-      unit,
-      price,
-      image,
-      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-    };
-
-    if(editId){
-      await db.collection("products").doc(editId).update(data);
-      status("Product Updated Successfully");
-    }else{
-      data.createdAt = firebase.firestore.FieldValue.serverTimestamp();
-      await db.collection("products").add(data);
-      status("Product Added Successfully");
-    }
-
-    clearForm();
-    loadProducts();
-
-  }catch(error){
-    status("Save Error: " + error.message);
-  }
+  return text;
 }
 
-function clearForm(){
-  document.getElementById("editId").value = "";
-  document.getElementById("name").value = "";
-  document.getElementById("category").value = "";
-  document.getElementById("unit").value = "";
-  document.getElementById("price").value = "";
-  document.getElementById("photo").value = "";
-}
+function loadProducts(){
+  db.collection("products").onSnapshot(snapshot=>{
+    allProducts = [];
 
-async function loadProducts(){
-  try{
-    productList.innerHTML = "Products Loading...";
-
-    const snap = await db.collection("products").get();
-
-    if(snap.empty){
-      productList.innerHTML = "अभी कोई Product नहीं है।";
-      return;
-    }
-
-    productList.innerHTML = "";
-
-    snap.forEach(doc => {
-      const p = doc.data();
-
-      const div = document.createElement("div");
-      div.className = "product";
-
-      const img = document.createElement("img");
-      if(p.image){
-        img.src = p.image;
-        img.alt = p.name || "Product";
-      }
-
-      const title = document.createElement("h3");
-      title.textContent = p.name || "Unnamed Product";
-
-      const info = document.createElement("p");
-      info.textContent =
-        "Category: " + (p.category || "Grocery") +
-        " | Pack: " + (p.unit || "") +
-        " | ₹" + (p.price || 0);
-
-      const actions = document.createElement("div");
-      actions.className = "actions";
-
-      const editBtn = document.createElement("button");
-      editBtn.className = "edit";
-      editBtn.textContent = "Edit";
-      editBtn.onclick = () => editProduct(doc.id,p);
-
-      const deleteBtn = document.createElement("button");
-      deleteBtn.className = "delete";
-      deleteBtn.textContent = "Delete";
-      deleteBtn.onclick = () => deleteProduct(doc.id,p.name);
-
-      actions.append(editBtn,deleteBtn);
-      div.append(img,title,info,actions);
-      productList.appendChild(div);
+    snapshot.forEach(doc=>{
+      let p = doc.data();
+      allProducts.push({
+        id:doc.id,
+        name:p.name || "",
+        category:p.category || "अन्य",
+        unit:p.unit || "",
+        price:Number(p.price || 0),
+        image:p.image || ""
+      });
     });
 
-    status("Products Loaded: " + snap.size);
+    renderCategories();
+    renderProducts();
+    renderCart();
+  },error=>{
+    document.getElementById("products").innerHTML =
+      '<div class="empty">प्रोडक्ट लोड नहीं हो सके। इंटरनेट चेक करें।</div>';
+    console.error(error);
+  });
+}
 
-  }catch(error){
-    productList.innerHTML = "Products Load Error";
-    status("Load Error: " + error.message);
+function renderCategories(){
+  let cats = [...new Set(allProducts.map(p=>p.category))];
+
+  let html = `
+    <button class="cat-btn ${selectedCategory==='all'?'active':''}"
+    onclick="selectCategory('all',this)">
+    सभी सामान / All
+    </button>
+  `;
+
+  cats.forEach(cat=>{
+    html += `
+      <button class="cat-btn ${selectedCategory===cat?'active':''}"
+      onclick="selectCategory(${JSON.stringify(cat)},this)">
+      ${getCategoryLabel(cat)}
+      </button>
+    `;
+  });
+
+  document.getElementById("categories").innerHTML = html;
+}
+
+function selectCategory(cat,btn){
+  selectedCategory = cat;
+  renderCategories();
+  renderProducts();
+}
+
+function renderProducts(){
+  let query = normalize(document.getElementById("search").value);
+
+  let filtered = allProducts.filter(p=>{
+    let categoryMatch =
+      selectedCategory==="all" ||
+      p.category===selectedCategory;
+
+    let searchMatch =
+      !query || getSearchText(p).includes(query);
+
+    return categoryMatch && searchMatch;
+  });
+
+  let html = "";
+
+  if(filtered.length===0){
+    html='<div class="empty">कोई सामान नहीं मिला।<br>दूसरे नाम से खोजें।</div>';
   }
+
+  filtered.forEach(p=>{
+    let qty = cart[p.id] ? cart[p.id].qty : 0;
+
+    let image = p.image
+      ? `<img src="${p.image}" alt="${p.name}" onerror="this.style.display='none'">`
+      : `<img src="https://placehold.co/200x150?text=Grocery" alt="Product">`;
+
+    html += `
+      <div class="product">
+        ${image}
+        <h3>${escapeHTML(p.name)}</h3>
+        <div class="category">${getCategoryLabel(p.category)}</div>
+        <div class="pack">${escapeHTML(p.unit)}</div>
+        <div class="price">₹${p.price}</div>
+
+        ${
+          qty===0
+          ? `<button class="add-btn" onclick="addToCart('${p.id}')">+ Add to Cart</button>`
+          : `<div class="qty-control">
+              <button onclick="changeQty('${p.id}',-1)">−</button>
+              <span>${qty}</span>
+              <button onclick="changeQty('${p.id}',1)">+</button>
+            </div>`
+        }
+      </div>
+    `;
+  });
+
+  document.getElementById("products").innerHTML = html;
 }
 
-function editProduct(id,p){
-  document.getElementById("editId").value = id;
-  document.getElementById("name").value = p.name || "";
-  document.getElementById("category").value = p.category || "";
-  document.getElementById("unit").value = p.unit || "";
-  document.getElementById("price").value = p.price || 0;
-  document.getElementById("photo").value = "";
-
-  window.scrollTo({top:0,behavior:"smooth"});
-  status("Product Edit Mode: " + p.name);
+function escapeHTML(text){
+  return String(text)
+    .replace(/&/g,"&amp;")
+    .replace(/</g,"&lt;")
+    .replace(/>/g,"&gt;")
+    .replace(/"/g,"&quot;");
 }
 
-async function deleteProduct(id,name){
-  if(!confirm("क्या " + name + " को Delete करना चाहते हैं?")){
+function addToCart(id){
+  let p = allProducts.find(x=>x.id===id);
+  if(!p)return;
+
+  if(!cart[id]){
+    cart[id] = {...p,qty:1};
+  }else{
+    cart[id].qty++;
+  }
+
+  renderProducts();
+  renderCart();
+}
+
+function changeQty(id,change){
+  if(!cart[id])return;
+
+  cart[id].qty += change;
+
+  if(cart[id].qty<=0){
+    delete cart[id];
+  }
+
+  renderProducts();
+  renderCart();
+}
+
+function renderCart(){
+  let items = Object.values(cart);
+  let html = "";
+  let total = 0;
+  let count = 0;
+
+  if(items.length===0){
+    html="अभी Cart खाली है।";
+  }
+
+  items.forEach(p=>{
+    let subtotal = p.price*p.qty;
+    total += subtotal;
+    count += p.qty;
+
+    html += `
+      <div class="cart-item">
+        <span>${escapeHTML(p.name)} × ${p.qty}</span>
+        <span>₹${subtotal}</span>
+      </div>
+    `;
+  });
+
+  document.getElementById("cart-items").innerHTML = html;
+  document.getElementById("total").innerText = "कुल: ₹"+total;
+  document.getElementById("cart-count").innerText = count;
+}
+
+function goCart(){
+  document.getElementById("cart-box").scrollIntoView({
+    behavior:"smooth"
+  });
+}
+
+function placeOrder(){
+  let items = Object.values(cart);
+
+  if(items.length===0){
+    alert("पहले Cart में सामान जोड़ें।");
     return;
   }
 
-  try{
-    await db.collection("products").doc(id).delete();
-    status("Product Deleted Successfully");
-    loadProducts();
-  }catch(error){
-    status("Delete Error: " + error.message);
-  }
-}
+  let name = document.getElementById("customer-name").value.trim();
+  let phone = document.getElementById("customer-phone").value.trim();
+  let address = document.getElementById("customer-address").value.trim();
 
-// CSV parser - quoted commas and newlines support
-function parseCSV(text){
-  text = text.replace(/^\uFEFF/,"");
-
-  const rows = [];
-  let row = [];
-  let field = "";
-  let quoted = false;
-
-  for(let i=0;i<text.length;i++){
-    const ch = text[i];
-
-    if(ch === '"'){
-      if(quoted && text[i+1] === '"'){
-        field += '"';
-        i++;
-      }else{
-        quoted = !quoted;
-      }
-    }else if(ch === ',' && !quoted){
-      row.push(field.trim());
-      field = "";
-    }else if((ch === '\n' || ch === '\r') && !quoted){
-      if(ch === '\r' && text[i+1] === '\n') i++;
-      row.push(field.trim());
-      if(row.some(v => v !== "")) rows.push(row);
-      row = [];
-      field = "";
-    }else{
-      field += ch;
-    }
-  }
-
-  row.push(field.trim());
-  if(row.some(v => v !== "")) rows.push(row);
-
-  return rows;
-}
-
-function normalizeHeader(h){
-  return h.toLowerCase()
-    .replace(/[₹()]/g,"")
-    .replace(/\s+/g," ")
-    .trim();
-}
-
-async function importCSV(){
-  const user = auth.currentUser;
-
-  if(!user || user.email !== "tk462967@gmail.com"){
-    status("पहले Admin Login करें।");
+  if(!name || !phone || !address){
+    alert("कृपया अपना नाम, मोबाइल नंबर और पता भरें।");
     return;
   }
 
-  const file = document.getElementById("csvFile").files[0];
+  let total = 0;
 
-  if(!file){
-    status("पहले CSV फ़ाइल चुनें।");
-    return;
-  }
+  let message = "🛒 BALAJI SUPER MARKET ORDER\n\n";
+  message += "Customer: "+name+"\n";
+  message += "Phone: "+phone+"\n";
+  message += "Address: "+address+"\n\n";
+  message += "Order Details:\n";
 
-  try{
-    const text = await file.text();
-    const rows = parseCSV(text);
+  items.forEach(p=>{
+    let subtotal = p.price*p.qty;
+    total += subtotal;
+    message += p.name+" ("+p.unit+") × "+p.qty+" = ₹"+subtotal+"\n";
+  });
 
-    if(rows.length < 2){
-      status("CSV में Product Data नहीं मिला।");
-      return;
-    }
+  message += "\nTotal Amount: ₹"+total;
+  message += "\n\nकृपया मेरा ऑर्डर कन्फर्म करें।";
 
-    const headers = rows[0].map(normalizeHeader);
+  let whatsappNumber = "919784064843";
 
-    const nameIndex = headers.findIndex(h =>
-      h.includes("product name") || h === "name"
-    );
+  let url = "https://wa.me/"+whatsappNumber+
+    "?text="+encodeURIComponent(message);
 
-    const categoryIndex = headers.findIndex(h =>
-      h === "category"
-    );
-
-    const packIndex = headers.findIndex(h =>
-      h.includes("pack size") || h === "unit"
-    );
-
-    const priceIndex = headers.findIndex(h =>
-      h.includes("price")
-    );
-
-    if(nameIndex < 0 || priceIndex < 0){
-      status("CSV Headings सही नहीं हैं। Product Name और Price जरूरी हैं।");
-      return;
-    }
-
-    let imported = 0;
-    let skipped = 0;
-
-    for(let i=1;i<rows.length;i++){
-      const r = rows[i];
-
-      const name = (r[nameIndex] || "").trim();
-      const category = categoryIndex >= 0 ? (r[categoryIndex] || "").trim() : "Grocery";
-      const unit = packIndex >= 0 ? (r[packIndex] || "").trim() : "";
-      const price = Number((r[priceIndex] || "").replace(/₹/g,"").trim());
-
-      if(!name || !Number.isFinite(price) || price < 0){
-        skipped++;
-        continue;
-      }
-
-      await db.collection("products").add({
-        name,
-        category,
-        unit,
-        price,
-        image:"",
-        createdAt:firebase.firestore.FieldValue.serverTimestamp(),
-        updatedAt:firebase.firestore.FieldValue.serverTimestamp()
-      });
-
-      imported++;
-    }
-
-    document.getElementById("csvFile").value = "";
-
-    status("Import Complete!\nImported: " + imported + "\nSkipped: " + skipped);
-
-    loadProducts();
-
-  }catch(error){
-    status("CSV Import Error: " + error.message);
-  }
+  window.open(url,"_blank");
 }
+
+loadProducts();
 </script>
 
 </body>
