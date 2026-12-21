@@ -1,240 +1,462 @@
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="hi">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Balaji Super Market Admin</title>
+
 <style>
-body{font-family:Arial;background:#f2f5f3;margin:0;color:#222}
+*{box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:#f2f5f3;margin:0;color:#222}
 header{background:#146b38;color:white;text-align:center;padding:18px}
-main{max-width:700px;margin:20px auto;padding:15px}
-.card{background:white;padding:18px;border-radius:12px;margin-bottom:18px;box-shadow:0 2px 8px #0001}
-input,button{width:100%;padding:12px;margin:7px 0;box-sizing:border-box;border-radius:7px;border:1px solid #ccc;font-size:16px}
-button{background:#146b38;color:white;border:0;font-weight:bold}
-.delete{background:#b3261e}
-.product{background:#fff;border:1px solid #ddd;border-radius:8px;padding:12px;margin:10px 0}
-.product img{width:90px;height:90px;object-fit:contain}
-#status{padding:10px;background:#eee;border-radius:8px;word-break:break-word}
+main{max-width:750px;margin:20px auto;padding:15px}
+.card{background:white;padding:20px;margin-bottom:18px;border-radius:12px;box-shadow:0 2px 8px #ddd}
+h2{color:#146b38;margin-top:0}
+input,select,button{width:100%;padding:12px;margin:7px 0;border:1px solid #ccc;border-radius:7px;font-size:16px}
+button{background:#146b38;color:white;border:none;cursor:pointer;font-weight:bold}
+button:hover{background:#0e522b}
+.delete{background:#c62828}
+.edit{background:#1565c0}
+.logout{background:#555}
+.product{border-bottom:1px solid #ddd;padding:14px 0}
+.product img{max-width:90px;max-height:90px;object-fit:contain}
+.actions{display:flex;gap:8px}
+.actions button{flex:1}
+.hidden{display:none}
+#status{padding:12px;background:#e8f5e9;border-radius:8px;margin-bottom:15px;white-space:pre-wrap}
+small{color:#666}
 </style>
 </head>
+
 <body>
 
 <header>
 <h1>BALAJI SUPER MARKET</h1>
-<p>ADMIN PANEL</p>
+<p>Admin Panel</p>
 </header>
 
 <main>
 
-<div class="card">
+<div id="status">Firebase Admin Panel Ready</div>
+
+<section id="loginPage" class="card">
 <h2>Admin Login</h2>
-<input id="email" type="email" placeholder="Admin Email">
-<input id="password" type="password" placeholder="Password">
-<button id="login">Login</button>
-<button id="logout">Logout</button>
-<div id="status">Firebase config set karna baki hai.</div>
+<input type="email" id="email" placeholder="Admin Email">
+<input type="password" id="password" placeholder="Password">
+<button onclick="login()">Login</button>
+</section>
+
+<section id="dashboard" class="hidden">
+
+<div class="card">
+<h2>Welcome to Admin Dashboard</h2>
+<p>Logged in: <span id="loggedEmail"></span></p>
+<button class="logout" onclick="logout()">Logout</button>
 </div>
 
 <div class="card">
 <h2>Add / Edit Product</h2>
-<input id="editId" type="hidden">
-<input id="name" placeholder="Product Name">
-<input id="price" type="number" placeholder="Price ₹">
-<input id="unit" placeholder="Unit (1 kg / 1 packet)">
+
+<input type="hidden" id="editId">
+
+<input id="name" placeholder="Product Name" required>
+
+<input id="category" placeholder="Category">
+
+<input id="unit" placeholder="Pack Size (1 kg, 500 g, 1 L)">
+
+<input id="price" type="number" min="0" step="0.01" placeholder="Price ₹">
+
 <label>Product Photo</label>
-<input id="photo" type="file" accept="image/*">
-<button id="save">Save Product</button>
-<button id="clear">Clear Form</button>
+<input type="file" id="photo" accept="image/*">
+
+<button onclick="saveProduct()">Save Product</button>
+<button class="logout" onclick="clearForm()">Clear Form</button>
+</div>
+
+<div class="card">
+<h2>Excel CSV Import</h2>
+
+<p>CSV headings: Product Name, Category, Pack Size, Price (₹)</p>
+
+<small>Excel फ़ाइल को पहले CSV UTF-8 में Save करें।</small>
+
+<input type="file" id="csvFile" accept=".csv,text/csv">
+
+<button onclick="importCSV()">Import Products</button>
+
+<p>हर बार Import करने पर नए Products जुड़ेंगे। Duplicate Import से बचें।</p>
 </div>
 
 <div class="card">
 <h2>All Products</h2>
-<div id="products">Login karne ke baad products yahan dikhenge.</div>
+<button onclick="loadProducts()">Refresh Products</button>
+<div id="productList">Products Loading...</div>
 </div>
 
+</section>
 </main>
 
-<script type="module">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
 
-import {initializeApp} from
-"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-
-import {getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged}
-from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-
-import {getFirestore,collection,addDoc,getDocs,doc,updateDoc,deleteDoc,serverTimestamp}
-from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-import {getStorage,ref,uploadBytes,getDownloadURL}
-from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
-
-// Firebase Console se apni Web App config yahan paste karein
-
+<script>
 const firebaseConfig = {
-apiKey: "AIzaSyA0s9xx-YjQ1s_2IZJycsccmwGmoNUZrA4",
-authDomain: "balaji-super-market-3b889.firebaseapp.com",
-projectId: "balaji-super-market-3b889",
-storageBucket: "balaji-super-market-3b889.firebasestorage.app",
-messagingSenderId: "990012215518",
-appId: "1:990012215518:web:1fb0c88b0e05cdbabc724f"
+  apiKey: "AIzaSyA0s9xx-YjQ1s_2IZJycsccmwGmoNUZrA4",
+  authDomain: "balaji-super-market-3b889.firebaseapp.com",
+  projectId: "balaji-super-market-3b889",
+  storageBucket: "balaji-super-market-3b889.firebasestorage.app",
+  messagingSenderId: "990012215518",
+  appId: "1:990012215518:web:1fb0c88b0e05cdbabc724f"
 };
 
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getFirestore(app);
-const storage = getStorage(app);
+firebase.initializeApp(firebaseConfig);
 
-const status = document.getElementById("status");
-const productsDiv = document.getElementById("products");
+const auth = firebase.auth();
+const db = firebase.firestore();
+const storage = firebase.storage();
 
-function msg(text){
-status.innerText = text;
+const loginPage = document.getElementById("loginPage");
+const dashboard = document.getElementById("dashboard");
+const statusBox = document.getElementById("status");
+const productList = document.getElementById("productList");
+
+function status(message){
+  statusBox.textContent = message;
 }
 
-document.getElementById("login").onclick = async ()=>{
-try{
-await signInWithEmailAndPassword(
-auth,
-document.getElementById("email").value,
-document.getElementById("password").value
-);
-msg("Login successful");
-loadProducts();
-}catch(e){
-msg("Login error: "+e.message);
-}
-};
-
-document.getElementById("logout").onclick = async ()=>{
-await signOut(auth);
-msg("Logged out");
-};
-
-onAuthStateChanged(auth,user=>{
-if(user){
-msg("Logged in: "+user.email);
-loadProducts();
-}else{
-productsDiv.innerText="Please login first";
-}
+auth.onAuthStateChanged(user => {
+  if(user && user.email === "tk462967@gmail.com"){
+    loginPage.classList.add("hidden");
+    dashboard.classList.remove("hidden");
+    document.getElementById("loggedEmail").textContent = user.email;
+    status("Admin Panel Ready");
+    loadProducts();
+  }else{
+    dashboard.classList.add("hidden");
+    loginPage.classList.remove("hidden");
+    if(user){
+      auth.signOut();
+      status("यह Admin Account अधिकृत नहीं है।");
+    }
+  }
 });
 
-document.getElementById("save").onclick = async ()=>{
-if(!auth.currentUser){
-msg("Please login first");
-return;
+async function login(){
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+
+  if(!email || !password){
+    status("Email और Password भरें।");
+    return;
+  }
+
+  try{
+    await auth.signInWithEmailAndPassword(email,password);
+    status("Login Successful");
+  }catch(error){
+    status("Login Error: " + error.message);
+  }
 }
 
-const name=document.getElementById("name").value.trim();
-const price=Number(document.getElementById("price").value);
-const unit=document.getElementById("unit").value.trim();
-const editId=document.getElementById("editId").value;
-const file=document.getElementById("photo").files[0];
-
-if(!name || document.getElementById("price").value==="" || price<0){
-msg("Product name aur price bharo");
-return;
+async function logout(){
+  await auth.signOut();
+  status("Logout Successful");
 }
 
-try{
-let image="";
+async function saveProduct(){
+  const user = auth.currentUser;
 
-if(file){
-const imageRef=ref(storage,"products/"+Date.now()+"_"+file.name);
-await uploadBytes(imageRef,file);
-image=await getDownloadURL(imageRef);
+  if(!user || user.email !== "tk462967@gmail.com"){
+    status("पहले Admin Login करें।");
+    return;
+  }
+
+  const name = document.getElementById("name").value.trim();
+  const category = document.getElementById("category").value.trim();
+  const unit = document.getElementById("unit").value.trim();
+  const price = Number(document.getElementById("price").value);
+  const editId = document.getElementById("editId").value;
+  const photoFile = document.getElementById("photo").files[0];
+
+  if(!name || !Number.isFinite(price) || price < 0){
+    status("Product Name और सही Price भरें।");
+    return;
+  }
+
+  try{
+    let image = "";
+
+    if(editId){
+      const oldDoc = await db.collection("products").doc(editId).get();
+      image = oldDoc.exists ? (oldDoc.data().image || "") : "";
+    }
+
+    if(photoFile){
+      status("Photo Upload हो रही है...");
+      const path = "productImages/" + Date.now() + "_" + photoFile.name;
+      const ref = storage.ref().child(path);
+      await ref.put(photoFile);
+      image = await ref.getDownloadURL();
+    }
+
+    const data = {
+      name,
+      category,
+      unit,
+      price,
+      image,
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+    };
+
+    if(editId){
+      await db.collection("products").doc(editId).update(data);
+      status("Product Updated Successfully");
+    }else{
+      data.createdAt = firebase.firestore.FieldValue.serverTimestamp();
+      await db.collection("products").add(data);
+      status("Product Added Successfully");
+    }
+
+    clearForm();
+    loadProducts();
+
+  }catch(error){
+    status("Save Error: " + error.message);
+  }
 }
-
-const data={
-name:name,
-price:price,
-unit:unit,
-updatedAt:serverTimestamp()
-};
-
-if(image)data.image=image;
-
-if(editId){
-await updateDoc(doc(db,"products",editId),data);
-}else{
-if(!image)data.image="";
-data.createdAt=serverTimestamp();
-await addDoc(collection(db,"products"),data);
-}
-
-msg("Product saved successfully!");
-clearForm();
-loadProducts();
-
-}catch(e){
-msg("Error: "+e.message);
-}
-};
-
-document.getElementById("clear").onclick=clearForm;
 
 function clearForm(){
-document.getElementById("editId").value="";
-document.getElementById("name").value="";
-document.getElementById("price").value="";
-document.getElementById("unit").value="";
-document.getElementById("photo").value="";
+  document.getElementById("editId").value = "";
+  document.getElementById("name").value = "";
+  document.getElementById("category").value = "";
+  document.getElementById("unit").value = "";
+  document.getElementById("price").value = "";
+  document.getElementById("photo").value = "";
 }
 
 async function loadProducts(){
-if(!auth.currentUser)return;
+  try{
+    productList.innerHTML = "Products Loading...";
 
-try{
-const snap=await getDocs(collection(db,"products"));
-productsDiv.innerHTML="";
+    const snap = await db.collection("products").get();
 
-snap.forEach(item=>{
-const p=item.data();
-const div=document.createElement("div");
-div.className="product";
+    if(snap.empty){
+      productList.innerHTML = "अभी कोई Product नहीं है।";
+      return;
+    }
 
-const img=document.createElement("img");
-img.src=p.image||"";
-img.alt=p.name||"Product";
+    productList.innerHTML = "";
 
-const title=document.createElement("h3");
-title.textContent=p.name||"";
+    snap.forEach(doc => {
+      const p = doc.data();
 
-const price=document.createElement("p");
-price.textContent="₹"+p.price+" "+(p.unit||"");
+      const div = document.createElement("div");
+      div.className = "product";
 
-const edit=document.createElement("button");
-edit.textContent="Edit";
-edit.onclick=()=>{
-document.getElementById("editId").value=item.id;
-document.getElementById("name").value=p.name||"";
-document.getElementById("price").value=p.price||"";
-document.getElementById("unit").value=p.unit||"";
-window.scrollTo(0,0);
-};
+      const img = document.createElement("img");
+      if(p.image){
+        img.src = p.image;
+        img.alt = p.name || "Product";
+      }
 
-const del=document.createElement("button");
-del.textContent="Delete";
-del.className="delete";
-del.onclick=async()=>{
-if(confirm("Delete this product?")){
-await deleteDoc(doc(db,"products",item.id));
-loadProducts();
+      const title = document.createElement("h3");
+      title.textContent = p.name || "Unnamed Product";
+
+      const info = document.createElement("p");
+      info.textContent =
+        "Category: " + (p.category || "Grocery") +
+        " | Pack: " + (p.unit || "") +
+        " | ₹" + (p.price || 0);
+
+      const actions = document.createElement("div");
+      actions.className = "actions";
+
+      const editBtn = document.createElement("button");
+      editBtn.className = "edit";
+      editBtn.textContent = "Edit";
+      editBtn.onclick = () => editProduct(doc.id,p);
+
+      const deleteBtn = document.createElement("button");
+      deleteBtn.className = "delete";
+      deleteBtn.textContent = "Delete";
+      deleteBtn.onclick = () => deleteProduct(doc.id,p.name);
+
+      actions.append(editBtn,deleteBtn);
+      div.append(img,title,info,actions);
+      productList.appendChild(div);
+    });
+
+    status("Products Loaded: " + snap.size);
+
+  }catch(error){
+    productList.innerHTML = "Products Load Error";
+    status("Load Error: " + error.message);
+  }
 }
-};
 
-div.append(img,title,price,edit,del);
-productsDiv.appendChild(div);
-});
+function editProduct(id,p){
+  document.getElementById("editId").value = id;
+  document.getElementById("name").value = p.name || "";
+  document.getElementById("category").value = p.category || "";
+  document.getElementById("unit").value = p.unit || "";
+  document.getElementById("price").value = p.price || 0;
+  document.getElementById("photo").value = "";
 
-if(snap.empty)productsDiv.textContent="No products added yet";
-
-}catch(e){
-msg("Load error: "+e.message);
+  window.scrollTo({top:0,behavior:"smooth"});
+  status("Product Edit Mode: " + p.name);
 }
+
+async function deleteProduct(id,name){
+  if(!confirm("क्या " + name + " को Delete करना चाहते हैं?")){
+    return;
+  }
+
+  try{
+    await db.collection("products").doc(id).delete();
+    status("Product Deleted Successfully");
+    loadProducts();
+  }catch(error){
+    status("Delete Error: " + error.message);
+  }
 }
 
+// CSV parser - quoted commas and newlines support
+function parseCSV(text){
+  text = text.replace(/^\uFEFF/,"");
+
+  const rows = [];
+  let row = [];
+  let field = "";
+  let quoted = false;
+
+  for(let i=0;i<text.length;i++){
+    const ch = text[i];
+
+    if(ch === '"'){
+      if(quoted && text[i+1] === '"'){
+        field += '"';
+        i++;
+      }else{
+        quoted = !quoted;
+      }
+    }else if(ch === ',' && !quoted){
+      row.push(field.trim());
+      field = "";
+    }else if((ch === '\n' || ch === '\r') && !quoted){
+      if(ch === '\r' && text[i+1] === '\n') i++;
+      row.push(field.trim());
+      if(row.some(v => v !== "")) rows.push(row);
+      row = [];
+      field = "";
+    }else{
+      field += ch;
+    }
+  }
+
+  row.push(field.trim());
+  if(row.some(v => v !== "")) rows.push(row);
+
+  return rows;
+}
+
+function normalizeHeader(h){
+  return h.toLowerCase()
+    .replace(/[₹()]/g,"")
+    .replace(/\s+/g," ")
+    .trim();
+}
+
+async function importCSV(){
+  const user = auth.currentUser;
+
+  if(!user || user.email !== "tk462967@gmail.com"){
+    status("पहले Admin Login करें।");
+    return;
+  }
+
+  const file = document.getElementById("csvFile").files[0];
+
+  if(!file){
+    status("पहले CSV फ़ाइल चुनें।");
+    return;
+  }
+
+  try{
+    const text = await file.text();
+    const rows = parseCSV(text);
+
+    if(rows.length < 2){
+      status("CSV में Product Data नहीं मिला।");
+      return;
+    }
+
+    const headers = rows[0].map(normalizeHeader);
+
+    const nameIndex = headers.findIndex(h =>
+      h.includes("product name") || h === "name"
+    );
+
+    const categoryIndex = headers.findIndex(h =>
+      h === "category"
+    );
+
+    const packIndex = headers.findIndex(h =>
+      h.includes("pack size") || h === "unit"
+    );
+
+    const priceIndex = headers.findIndex(h =>
+      h.includes("price")
+    );
+
+    if(nameIndex < 0 || priceIndex < 0){
+      status("CSV Headings सही नहीं हैं। Product Name और Price जरूरी हैं।");
+      return;
+    }
+
+    let imported = 0;
+    let skipped = 0;
+
+    for(let i=1;i<rows.length;i++){
+      const r = rows[i];
+
+      const name = (r[nameIndex] || "").trim();
+      const category = categoryIndex >= 0 ? (r[categoryIndex] || "").trim() : "Grocery";
+      const unit = packIndex >= 0 ? (r[packIndex] || "").trim() : "";
+      const price = Number((r[priceIndex] || "").replace(/₹/g,"").trim());
+
+      if(!name || !Number.isFinite(price) || price < 0){
+        skipped++;
+        continue;
+      }
+
+      await db.collection("products").add({
+        name,
+        category,
+        unit,
+        price,
+        image:"",
+        createdAt:firebase.firestore.FieldValue.serverTimestamp(),
+        updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+      });
+
+      imported++;
+    }
+
+    document.getElementById("csvFile").value = "";
+
+    status("Import Complete!\nImported: " + imported + "\nSkipped: " + skipped);
+
+    loadProducts();
+
+  }catch(error){
+    status("CSV Import Error: " + error.message);
+  }
+}
 </script>
+
 </body>
 </html>
